@@ -1,0 +1,270 @@
+﻿
+@using WellBeingPharmacy.Models
+
+@{
+    ViewData["Title"] = "Your Health, Our Priority";
+
+    var categories = ViewBag.Categories as List<Category>
+        ?? new List<Category>();
+
+    var featuredProducts = ViewBag.FeaturedProducts as List<Product>
+        ?? new List<Product>();
+}
+
+<div class="home-page">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="hero-tag">
+                YOUR WELLNESS, OUR MISSION
+            </span>
+
+            <h1>
+                Your Health,<br />
+                <span>Our Priority.</span>
+            </h1>
+
+            <p>
+                Discover quality healthcare, skincare and everyday
+                wellness essentials, all in one convenient place.
+            </p>
+
+            <div class="hero-buttons">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-hero">
+                    Shop Now <span>→</span>
+                </a>
+
+                <a href="#categories"
+                   class="btn btn-hero-outline">
+                    Explore Categories
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <span>✓</span>
+                Your everyday healthcare shopping destination
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-circle"></div>
+
+            <div class="hero-product-card">
+                <div class="hero-medical-icon">✚</div>
+                <span>WELLNESS</span>
+                <h3>Care starts here.</h3>
+                <p>Everything you need to feel your best.</p>
+                <div class="hero-card-bottom">
+                    <span>WellBeing Pharmacy</span>
+                    <span>♥</span>
+                </div>
+            </div>
+
+            <div class="floating-card floating-card-one">
+                <span>♥</span>
+                Quality Care
+            </div>
+
+            <div class="floating-card floating-card-two">
+                <span>✓</span>
+                Easy Shopping
+            </div>
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="benefits-section">
+        <div class="benefit-item">
+            <span class="benefit-icon">✚</span>
+            <div>
+                <h6>Healthcare Essentials</h6>
+                <p>Everyday wellness products</p>
+            </div>
+        </div>
+
+        <div class="benefit-item">
+            <span class="benefit-icon">♡</span>
+            <div>
+                <h6>Customer First</h6>
+                <p>Shopping made simple</p>
+            </div>
+        </div>
+
+        <div class="benefit-item">
+            <span class="benefit-icon">⌂</span>
+            <div>
+                <h6>Convenient Ordering</h6>
+                <p>Order from your home</p>
+            </div>
+        </div>
+
+        <div class="benefit-item">
+            <span class="benefit-icon">✓</span>
+            <div>
+                <h6>Easy Checkout</h6>
+                <p>Cash on Delivery available</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="home-section" id="categories">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">EXPLORE OUR STORE</span>
+                <h2>Shop by Category</h2>
+                <p>Find the products you need, all in one place.</p>
+            </div>
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="section-link">
+                View All Products →
+            </a>
+        </div>
+
+        @if (categories.Any())
+        {
+            <div class="category-grid">
+                @foreach (var category in categories)
+                {
+                    <a asp-controller="Shop"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.Id"
+                       class="category-card">
+
+                        <div class="category-icon">✚</div>
+
+                        <h5>@category.Name</h5>
+
+                        <p>
+                            @(string.IsNullOrWhiteSpace(category.Description)
+                                ? "Explore our products"
+                                : category.Description)
+                        </p>
+
+                        <span class="category-arrow">→</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-home-message">
+                Categories will appear here once added by the Admin.
+            </div>
+        }
+
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="featured-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">OUR COLLECTION</span>
+                <h2>Featured Products</h2>
+                <p>Explore some of the products available in our store.</p>
+            </div>
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="section-link">
+                Shop All →
+            </a>
+        </div>
+
+        @if (featuredProducts.Any())
+        {
+            <div class="product-grid">
+                @foreach (var product in featuredProducts)
+                {
+                    <div class="home-product-card">
+
+                        <a asp-controller="Shop"
+                           asp-action="Details"
+                           asp-route-id="@product.Id"
+                           class="product-image-area">
+
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl"
+                                     alt="@product.Name" />
+                            }
+                            else
+                            {
+                                <div class="product-placeholder">
+                                    <span>✚</span>
+                                    <small>WellBeing Pharmacy</small>
+                                </div>
+                            }
+
+                            <span class="product-category-badge">
+                                @(product.Category?.Name ?? "Healthcare")
+                            </span>
+                        </a>
+
+                        <div class="home-product-info">
+                            <h5>@product.Name</h5>
+
+                            <div class="product-price">
+                                Rs. @product.Price.ToString("N2")
+                            </div>
+
+                            @if (product.StockQuantity > 0)
+                            {
+                                <span class="product-stock">
+                                    ● In Stock
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="product-out-stock">
+                                    ● Out of Stock
+                                </span>
+                            }
+
+                            <a asp-controller="Shop"
+                               asp-action="Details"
+                               asp-route-id="@product.Id"
+                               class="product-view-button">
+                                View Product
+                            </a>
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-home-message">
+                Products will appear here once added by the Admin.
+            </div>
+        }
+
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="home-cta">
+        <div>
+            <span>TAKE THE FIRST STEP TOWARDS WELLNESS</span>
+            <h2>Your wellbeing matters.</h2>
+            <p>
+                Explore our collection and find the essentials
+                for your everyday healthcare needs.
+            </p>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-cta">
+            Explore Our Store →
+        </a>
+    </section>
+
+</div>

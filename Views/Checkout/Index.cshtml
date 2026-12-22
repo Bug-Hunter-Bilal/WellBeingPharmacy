@@ -1,0 +1,181 @@
+
+@{
+    ViewData["Title"] = "Checkout";
+
+    decimal grandTotal = ViewBag.GrandTotal ?? 0;
+}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4">Checkout</h2>
+
+    <!-- Error Message -->
+    @if (TempData["CheckoutError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["CheckoutError"]
+        </div>
+    }
+
+    <div class="row">
+
+        <!-- Delivery Information Form -->
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">Delivery Information</h4>
+
+                    <form asp-controller="Checkout"
+                          asp-action="PlaceOrder"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Customer Name -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                   name="customerName"
+                                   class="form-control"
+                                   placeholder="Enter your full name"
+                                   maxlength="100"
+                                   required />
+
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Phone Number
+                            </label>
+
+                            <input type="tel"
+                                   name="phoneNumber"
+                                   class="form-control"
+                                   placeholder="03XXXXXXXXX"
+                                   maxlength="20"
+                                   required />
+
+                        </div>
+
+                        <!-- Delivery Address -->
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Complete Delivery Address
+                            </label>
+
+                            <textarea name="deliveryAddress"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="300"
+                                      placeholder="Enter your complete delivery address"
+                                      required></textarea>
+
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Payment Method
+                            </label>
+
+                            <div class="border rounded p-3">
+
+                                <input type="radio"
+                                       checked
+                                       disabled />
+
+                                <span class="ms-2">
+                                    Cash on Delivery (COD)
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success btn-lg w-100">
+                            Place Order
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5 mt-4 mt-lg-0">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">Order Summary</h4>
+
+                    <p class="text-muted">
+                        Your cart total is calculated using current
+                        product prices at checkout.
+                    </p>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between">
+
+                        <strong>Subtotal</strong>
+
+                        <strong>
+                            Rs. @grandTotal.ToString("N2")
+                        </strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-3">
+
+                        <span>Delivery Charges</span>
+
+                        <span class="text-success">
+                            Free
+                        </span>
+
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between">
+
+                        <h5>Grand Total</h5>
+
+                        <h5 class="text-success">
+                            Rs. @grandTotal.ToString("N2")
+                        </h5>
+
+                    </div>
+
+                    <a asp-controller="Cart"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary w-100 mt-4">
+                        Back to Cart
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

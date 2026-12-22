@@ -1,0 +1,160 @@
+
+@model IEnumerable<WellBeingPharmacy.Models.Product>
+
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Our Pharmacy Products</h2>
+
+    <!-- Search, Category Filter and Sorting -->
+    <form action="/Shop/Index" method="get" class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   class="form-control"
+                   placeholder="Search products..." />
+        </div>
+
+        <div class="col-md-3">
+            <select name="categoryId"
+                    class="form-select"
+                    onchange="this.form.submit()">
+
+                <option value="">All Categories</option>
+
+                @foreach (var category in ViewBag.Categories)
+                {
+                    if (ViewBag.CategoryId == category.Id)
+                    {
+                        <option value="@category.Id" selected>
+                            @category.Name
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@category.Id">
+                            @category.Name
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select name="sort"
+                    class="form-select"
+                    onchange="this.form.submit()">
+
+                <option value="">Sort by Name</option>
+
+                <option value="price_low"
+                        selected="@(ViewBag.Sort == "price_low")">
+                    Price: Low to High
+                </option>
+
+                <option value="price_high"
+                        selected="@(ViewBag.Sort == "price_high")">
+                    Price: High to Low
+                </option>
+
+                <option value="name"
+                        selected="@(ViewBag.Sort == "name")">
+                    Name: A to Z
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">
+                Search
+            </button>
+        </div>
+
+    </form>
+
+    <!-- Product Display -->
+    <div class="row">
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    No products found.
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var product in Model)
+            {
+                <div class="col-md-4 col-lg-3 mb-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl"
+                                 class="card-img-top"
+                                 style="height: 200px; object-fit: contain; padding: 10px;"
+                                 alt="@product.Name" />
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center justify-content-center bg-light"
+                                 style="height: 200px;">
+                                <span class="text-muted">No Image Available</span>
+                            </div>
+                        }
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @product.Name
+                            </h5>
+
+                            <p class="text-muted">
+                                @product.Category?.Name
+                            </p>
+
+                            <h5 class="text-success">
+                                Rs. @product.Price.ToString("N2")
+                            </h5>
+
+                            @if (product.StockQuantity > 0)
+                            {
+                                <span class="badge bg-success">
+                                    In Stock
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Out of Stock
+                                </span>
+                            }
+
+                            <div class="mt-3">
+                                <a asp-controller="Shop"
+                                   asp-action="Details"
+                                   asp-route-id="@product.Id"
+                                   class="btn btn-outline-success w-100">
+                                    View Details
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        }
+
+    </div>
+
+</div>

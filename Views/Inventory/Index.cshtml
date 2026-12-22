@@ -1,0 +1,152 @@
+
+@model IEnumerable<WellBeingPharmacy.Models.Product>
+
+@{
+    ViewData["Title"] = "Inventory Management";
+
+    int totalProducts = Model.Count();
+    int lowStock = Model.Count(p => p.StockQuantity > 0 && p.StockQuantity <= 5);
+    int outOfStock = Model.Count(p => p.StockQuantity == 0);
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Inventory Management</h2>
+
+    @if (TempData["InventoryMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["InventoryMessage"]
+        </div>
+    }
+
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Products</h6>
+                    <h3>@totalProducts</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Low Stock (1–5)</h6>
+                    <h3 class="text-warning">@lowStock</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Out of Stock</h6>
+                    <h3 class="text-danger">@outOfStock</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Product Stock Details</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Current Stock</th>
+                        <th>Status</th>
+                        <th>Update Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var product in Model)
+                    {
+                        <tr>
+                            <td>@product.Name</td>
+
+                            <td>
+                                @(product.Category?.Name ?? "Uncategorized")
+                            </td>
+
+                            <td>@product.Price.ToString("C")</td>
+
+                            <td>@product.StockQuantity</td>
+
+                            <td>
+                                @if (product.StockQuantity == 0)
+                                {
+                                    <span class="badge bg-danger">
+                                        Out of Stock
+                                    </span>
+                                }
+                                else if (product.StockQuantity <= 5)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Low Stock
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        In Stock
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <form asp-action="UpdateStock"
+                                      method="post"
+                                      class="d-flex gap-2">
+
+                                    <input type="hidden"
+                                           name="productId"
+                                           value="@product.Id" />
+
+                                    <input type="number"
+                                           name="stockQuantity"
+                                           value="@product.StockQuantity"
+                                           min="0"
+                                           max="100000"
+                                           required
+                                           class="form-control"
+                                           style="width: 100px;" />
+
+                                    <button type="submit"
+                                            class="btn btn-primary btn-sm">
+                                        Update
+                                    </button>
+
+                                    @Html.AntiForgeryToken()
+
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+            @if (!Model.Any())
+            {
+                <p class="text-center text-muted">
+                    No products found.
+                </p>
+            }
+
+        </div>
+    </div>
+
+</div>

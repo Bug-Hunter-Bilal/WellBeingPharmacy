@@ -1,0 +1,195 @@
+
+@model IEnumerable<WellBeingPharmacy.Models.Review>
+
+@{
+    ViewData["Title"] = "Manage Reviews";
+}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4">Manage Customer Reviews</h2>
+
+    @if (TempData["AdminReviewMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["AdminReviewMessage"]
+        </div>
+    }
+
+    @{
+        var pendingReviews = Model.Where(r => !r.IsApproved).ToList();
+        var approvedReviews = Model.Where(r => r.IsApproved).ToList();
+    }
+
+    <!-- Review Statistics -->
+    <div class="row mb-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Pending Reviews</h5>
+                    <h2 class="text-warning">
+                        @pendingReviews.Count
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Approved Reviews</h5>
+                    <h2 class="text-success">
+                        @approvedReviews.Count
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No customer reviews have been submitted yet.
+        </div>
+    }
+    else
+    {
+        <!-- All Reviews -->
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h4 class="mb-3">All Submitted Reviews</h4>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Product</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var review in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @(review.Product?.Name ?? "Product unavailable")
+                                    </td>
+
+                                    <td class="text-warning">
+                                        @review.Rating / 5 ★
+                                    </td>
+
+                                    <td style="min-width:200px;">
+                                        @review.Comment
+                                    </td>
+
+                                    <td>
+                                        @review.CreatedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (review.IsApproved)
+                                        {
+                                            <span class="badge bg-success">
+                                                Approved
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td style="min-width:190px;">
+
+                                        @if (!review.IsApproved)
+                                        {
+                                            <form asp-controller="AdminReviews"
+                                                  asp-action="Approve"
+                                                  method="post"
+                                                  class="mb-2">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@review.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm">
+                                                    Approve
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="AdminReviews"
+                                                  asp-action="Reject"
+                                                  method="post"
+                                                  class="mb-2">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@review.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-warning btn-sm">
+                                                    Reject
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                        <form asp-controller="AdminReviews"
+                                              asp-action="Delete"
+                                              method="post"
+                                              onsubmit="return confirm('Permanently delete this review?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@review.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

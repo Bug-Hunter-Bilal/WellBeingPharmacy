@@ -1,0 +1,269 @@
+
+@model WellBeingPharmacy.Models.Product
+
+@using Microsoft.AspNetCore.Identity
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var reviews = ViewBag.Reviews as List<WellBeingPharmacy.Models.Review>
+                  ?? new List<WellBeingPharmacy.Models.Review>();
+
+    double averageRating = ViewBag.AverageRating ?? 0;
+    int totalReviews = ViewBag.TotalReviews ?? 0;
+}
+
+<div class="container mt-5 mb-5">
+
+    @if (TempData["CartMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["CartMessage"]
+        </div>
+    }
+
+    @if (TempData["ReviewMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["ReviewMessage"]
+        </div>
+    }
+
+    <!-- Product Information -->
+    <div class="row">
+
+        <div class="col-md-5 mb-4">
+
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl"
+                     class="img-fluid rounded shadow-sm"
+                     alt="@Model.Name"
+                     style="width:100%; max-height:450px; object-fit:contain;" />
+            }
+            else
+            {
+                <div class="bg-light p-5 text-center rounded">
+                    No Product Image Available
+                </div>
+            }
+
+        </div>
+
+        <div class="col-md-7">
+
+            <h2>@Model.Name</h2>
+
+            <p class="text-muted">
+                Category: @(Model.Category?.Name ?? "Uncategorized")
+            </p>
+
+            <h3 class="text-success">
+                Rs. @Model.Price.ToString("N2")
+            </h3>
+
+            <p>@Model.Description</p>
+
+            <p>
+                <strong>Stock:</strong>
+
+                @if (Model.StockQuantity > 0)
+                {
+                    <span class="text-success">In Stock</span>
+                }
+                else
+                {
+                    <span class="text-danger">Out of Stock</span>
+                }
+            </p>
+
+            <!-- Product Rating Summary -->
+            <div class="mb-3">
+
+                @if (totalReviews > 0)
+                {
+                    <h5 class="text-warning">
+                        @averageRating.ToString("0.0") / 5 ★
+                    </h5>
+
+                    <p class="text-muted">
+                        Based on @totalReviews customer review(s)
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No approved reviews yet.
+                    </p>
+                }
+
+            </div>
+
+            <!-- Add to Cart -->
+            @if (Model.StockQuantity > 0)
+            {
+                <form asp-controller="Cart"
+                      asp-action="Add"
+                      method="post"
+                      class="mb-3">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="productId"
+                           value="@Model.Id" />
+
+                    <div class="mb-3" style="max-width:120px;">
+                        <label class="form-label">Quantity</label>
+
+                        <input type="number"
+                               name="quantity"
+                               value="1"
+                               min="1"
+                               max="@Model.StockQuantity"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        Add to Cart
+                    </button>
+
+                </form>
+            }
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to Shop
+            </a>
+
+        </div>
+
+    </div>
+
+    <hr class="my-5" />
+
+    <!-- Customer Reviews -->
+    <section>
+
+        <h3 class="mb-4">Customer Reviews</h3>
+
+        @if (!reviews.Any())
+        {
+            <p class="text-muted">
+                No approved reviews available for this product.
+            </p>
+        }
+        else
+        {
+            @foreach (var review in reviews)
+            {
+                <div class="card mb-3 shadow-sm">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+
+                            <h5 class="mb-2">
+                                Customer Review
+                            </h5>
+
+                            <span class="text-warning">
+                                @review.Rating / 5 ★
+                            </span>
+
+                        </div>
+
+                        <p>@review.Comment</p>
+
+                        <small class="text-muted">
+                            @review.CreatedAt.ToString("dd MMM yyyy")
+                        </small>
+
+                    </div>
+
+                </div>
+            }
+        }
+
+    </section>
+
+    <hr class="my-5" />
+
+    <!-- Submit Review -->
+    <section>
+
+        <h3 class="mb-3">Write a Review</h3>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Reviews"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="productId"
+                       value="@Model.Id" />
+
+                <div class="mb-3" style="max-width:200px;">
+
+                    <label class="form-label">
+                        Your Rating
+                    </label>
+
+                    <select name="rating"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Rating</option>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Very Good</option>
+                        <option value="3">3 - Good</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="1">1 - Poor</option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Your Comment
+                    </label>
+
+                    <textarea name="comment"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Share your experience with this product..."
+                              required></textarea>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Submit Review
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Please
+                <a asp-controller="Account"
+                   asp-action="Login">
+                    log in
+                </a>
+                to write a product review.
+            </div>
+        }
+
+    </section>
+
+</div>

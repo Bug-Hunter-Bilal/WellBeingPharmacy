@@ -1,0 +1,346 @@
+﻿
+@using System.Text.Json
+
+@{
+    var cartJson = Context.Session.GetString("ShoppingCart");
+    var cartCount = 0;
+
+    if (!string.IsNullOrEmpty(cartJson))
+    {
+        var cartItems = JsonSerializer.Deserialize<
+            List<WellBeingPharmacy.Models.CartItem>>(cartJson);
+
+        cartCount = cartItems?.Sum(item => item.Quantity) ?? 0;
+    }
+
+    bool isAuthenticated =
+        User.Identity != null && User.Identity.IsAuthenticated;
+
+    bool isAdmin = isAuthenticated && User.IsInRole("Admin");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - WellBeing Pharmacy</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/WellBeingPharmacy.styles.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
+            <div class="container-fluid px-lg-4">
+
+                <!-- BRAND -->
+                <a class="navbar-brand fw-bold text-success fs-4"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    ✚ WellBeing Pharmacy
+                </a>
+
+                <!-- MOBILE TOGGLE -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavbar">
+
+                    <!-- MAIN NAVIGATION -->
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Shop"
+                               asp-action="Index">
+                                Shop
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-success"
+                               asp-controller="Cart"
+                               asp-action="Index">
+                                Cart
+                                <span class="badge bg-success">
+                                    @cartCount
+                                </span>
+                            </a>
+                        </li>
+
+                        @if (isAuthenticated && !isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Orders"
+                                   asp-action="MyOrders">
+                                    My Orders
+                                </a>
+                            </li>
+                        }
+
+                        @if (isAdmin)
+                        {
+                            <!-- ADMIN DASHBOARD -->
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold text-success"
+                                   asp-controller="AdminDashboard"
+                                   asp-action="Index">
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            <!-- PRODUCTS DROPDOWN -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="productsDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Products
+                                </a>
+
+                                <ul class="dropdown-menu shadow-sm"
+                                    aria-labelledby="productsDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Products"
+                                           asp-action="Index">
+                                            Manage Products
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Categories"
+                                           asp-action="Index">
+                                            Manage Categories
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Inventory"
+                                           asp-action="Index">
+                                            Inventory Management
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+
+                            <!-- OPERATIONS DROPDOWN -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="operationsDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Operations
+                                </a>
+
+                                <ul class="dropdown-menu shadow-sm"
+                                    aria-labelledby="operationsDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="AdminOrders"
+                                           asp-action="Index">
+                                            Manage Orders
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="AdminReviews"
+                                           asp-action="Index">
+                                            Manage Reviews
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+
+                            <!-- REPORTS DROPDOWN -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="reportsDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Reports
+                                </a>
+
+                                <ul class="dropdown-menu shadow-sm"
+                                    aria-labelledby="reportsDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="SalesReports"
+                                           asp-action="Index">
+                                            Sales Reports
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+
+                        <!-- ACCOUNT DROPDOWN -->
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   id="accountDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Account
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+                                    aria-labelledby="accountDropdown">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Profile"
+                                           asp-action="Index">
+                                            My Profile
+                                        </a>
+                                    </li>
+
+                                    @if (isAdmin)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Orders"
+                                               asp-action="MyOrders">
+                                                My Orders
+                                            </a>
+                                        </li>
+                                    }
+
+                                </ul>
+                            </li>
+                        }
+
+                    </ul>
+
+                    <!-- RIGHT SIDE -->
+                    <ul class="navbar-nav align-items-lg-center">
+
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-secondary small">
+                                    Hello, @User.Identity!.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item ms-lg-2">
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm px-3">
+                                        Logout
+                                    </button>
+
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-success btn-sm px-3"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <div class="container-fluid px-lg-4">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - WellBeing Pharmacy -
+            <a asp-controller="Home"
+               asp-action="Privacy">
+                Privacy
+            </a>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

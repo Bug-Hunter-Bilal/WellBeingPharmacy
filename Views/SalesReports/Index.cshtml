@@ -1,0 +1,179 @@
+
+@model WellBeingPharmacy.ViewModels.SalesReportViewModel
+
+@{
+    ViewData["Title"] = "Sales Reports";
+}
+
+<div class="container-fluid mt-4 mb-5">
+
+    <h2 class="mb-2">Sales Reports</h2>
+
+    <p class="text-muted">
+        Analyze pharmacy sales and order performance.
+    </p>
+
+    <!-- Date Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Filter Report by Date</h5>
+
+            <form asp-controller="SalesReports"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Start Date</label>
+
+                        <input type="date"
+                               name="startDate"
+                               value="@Model.StartDate.ToString("yyyy-MM-dd")"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">End Date</label>
+
+                        <input type="date"
+                               name="endDate"
+                               value="@Model.EndDate.ToString("yyyy-MM-dd")"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Generate Report
+                        </button>
+
+                        <a asp-controller="SalesReports"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Report Statistics -->
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Revenue</h6>
+
+                    <h3 class="text-success">
+                        Rs. @Model.TotalRevenue.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Orders</h6>
+
+                    <h3>@Model.TotalOrders</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Average Order Value</h6>
+
+                    <h3>
+                        Rs. @Model.AverageOrderValue.ToString("N2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Selected Period -->
+    <p class="text-muted">
+        Report period:
+        <strong>@Model.StartDate.ToString("dd MMM yyyy")</strong>
+        to
+        <strong>@Model.EndDate.ToString("dd MMM yyyy")</strong>
+    </p>
+
+    <!-- Orders Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h4 class="mb-3">Order Details</h4>
+
+            @if (!Model.Orders.Any())
+            {
+                <div class="alert alert-info">
+                    No qualifying orders were found for this date range.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Order Date</th>
+                                <th>Amount</th>
+                                <th>Order Status</th>
+                                <th>Payment Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td>#@order.Id</td>
+
+                                    <td>@order.CustomerName</td>
+
+                                    <td>
+                                        @order.OrderDate.ToString("dd MMM yyyy hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        Rs. @order.TotalAmount.ToString("N2")
+                                    </td>
+
+                                    <td>@order.OrderStatus</td>
+
+                                    <td>@order.PaymentStatus</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
