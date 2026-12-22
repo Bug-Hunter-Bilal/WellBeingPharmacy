@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    name: Build ASP.NET Core Application
+    name: Build and Test ASP.NET Core Application
     runs-on: ubuntu-latest
 
     steps:
@@ -29,3 +29,6 @@ jobs:
 
       - name: Build Application
         run: dotnet build WellBeingPharmacy.csproj --configuration Release --no-restore
+
+      - name: Run Automated Tests
+        run: dotnet test WellBeingPharmacy.Tests/WellBeingPharmacy.Tests.csproj --configuration Release

@@ -19,4 +19,12 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
   </ItemGroup>
 
+  <!-- Exclude the test project from the main application's compilation -->
+  <ItemGroup>
+    <Compile Remove="WellBeingPharmacy.Tests/**/*.cs" />
+    <Content Remove="WellBeingPharmacy.Tests/**" />
+    <EmbeddedResource Remove="WellBeingPharmacy.Tests/**" />
+    <None Remove="WellBeingPharmacy.Tests/**" />
+  </ItemGroup>
+
 </Project>
